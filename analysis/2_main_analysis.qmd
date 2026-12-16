@@ -1,0 +1,97 @@
+---
+title: "Main analysis"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Are children more accurate when the wrong picture is unrelated to the word? (These are simulated data.)
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+library(here)
+library(lme4)
+source(here("analysis", "helpers.R"))
+set.seed(1) # so the bootstrapped intervals are the same every time
+
+trials <- load_trials()
+```
+
+## Preregistered analyses
+
+### Accuracy by condition
+
+Average within each child first, then across children.
+
+```{r}
+#| label: fig-condition
+#| fig-width: 5
+#| fig-height: 4
+by_child <- trials |>
+  summarize(accuracy = mean(correct), .by = c(subject_id, age_months, condition))
+
+by_condition <- by_child |>
+  group_by(condition) |>
+  reframe(boot_mean(accuracy))
+
+condition_plot <- ggplot(by_child, aes(condition, accuracy)) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "grey50") +
+  geom_line(aes(group = subject_id), color = "grey75", linewidth = 0.3) +
+  geom_point(color = "grey60", size = 1.5, alpha = 0.6) +
+  geom_pointrange(
+    data = by_condition,
+    aes(y = mean, ymin = lower, ymax = upper),
+    color = "#1f5a8a", size = 0.7, linewidth = 1
+  ) +
+  scale_y_continuous(limits = c(0, 1), labels = scales::percent) +
+  labs(
+    x = "Wrong picture", y = "Accuracy",
+    caption = paste0(
+      "Grey: one child (n = ", n_distinct(by_child$subject_id), "). ",
+      "Blue: mean and 95% bootstrapped CI over children.\nDashed line: chance."
+    )
+  ) +
+  theme_classic(base_size = 12)
+
+ggsave(here("figures", "accuracy_by_condition.png"), condition_plot, width = 5, height = 4, dpi = 300)
+condition_plot
+```
+
+```{r}
+#| label: condition-table
+knitr::kable(by_condition, digits = 2)
+```
+
+### Model
+
+A logistic mixed-effects model on single trials, with random intercepts for children and items.
+
+```{r}
+#| label: model
+trials <- trials |>
+  mutate(
+    age_years_centered = (age_months - mean(age_months)) / 12,
+    condition = factor(condition, levels = c("related", "unrelated"))
+  )
+
+accuracy_model <- glmer(
+  correct ~ condition + age_years_centered + (1 | subject_id) + (1 | item),
+  data = trials, family = binomial
+)
+
+summary(accuracy_model)
+```
+
+## Exploratory analyses
+
+Anything that was not preregistered goes here, and is described as exploratory in the paper.
+
+## Session info
+
+```{r}
+#| label: session
+sessionInfo()
+```

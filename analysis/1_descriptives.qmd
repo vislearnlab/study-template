@@ -1,0 +1,72 @@
+---
+title: "Descriptives"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+Who took part, who was excluded, and how much data each child has. Look at this before running any model.
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+library(here)
+source(here("analysis", "helpers.R"))
+
+participants <- read_csv(
+  here("data", "preprocessed", "level-participants_data.csv"),
+  show_col_types = FALSE
+)
+trials <- load_trials()
+```
+
+## Participants
+
+```{r}
+#| label: participants
+participants |>
+  summarize(
+    n = n(),
+    mean_age_months = mean(age_months),
+    min_age_months = min(age_months),
+    max_age_months = max(age_months),
+    .by = excluded
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+## Exclusions
+
+```{r}
+#| label: exclusions
+participants |>
+  filter(excluded) |>
+  count(exclusion_reason) |>
+  knitr::kable()
+```
+
+## Trials per child
+
+```{r}
+#| label: coverage
+trials |>
+  count(subject_id, condition) |>
+  summarize(
+    children = n(), min = min(n), median = median(n), max = max(n),
+    .by = condition
+  ) |>
+  knitr::kable()
+```
+
+## Accuracy by item
+
+```{r}
+#| label: items
+trials |>
+  summarize(accuracy = mean(correct), children = n_distinct(subject_id), .by = c(item, condition)) |>
+  pivot_wider(names_from = condition, values_from = accuracy) |>
+  arrange(related) |>
+  knitr::kable(digits = 2)
+```

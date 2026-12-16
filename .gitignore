@@ -1,0 +1,33 @@
+# Raw data stays off GitHub (see GUIDE.md)
+data/raw/*
+!data/raw/README.md
+
+# Passwords, tokens, server paths
+.env
+.Renviron
+credentials/
+
+# Recordings
+*.mp4
+*.mov
+*.webm
+
+# Rendered analysis files (re-create with run_all.sh)
+analysis/*.html
+*_files/
+*_cache/
+.quarto/
+
+# R
+.Rproj.user
+.Rhistory
+.RData
+
+# Python and JavaScript
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+node_modules/
+dist/
+
+.DS_Store

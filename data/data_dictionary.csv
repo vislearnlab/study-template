@@ -1,0 +1,12 @@
+file,column,description,values
+level-participants_data.csv,subject_id,Anonymous ID assigned by the lab,S001 to S040
+level-participants_data.csv,age_months,Age at test in completed months,whole number
+level-participants_data.csv,n_trials,Number of trials completed,0 to 24
+level-participants_data.csv,excluded,Whether the participant is left out of the analyses,TRUE or FALSE
+level-participants_data.csv,exclusion_reason,Why the participant was excluded,text; NA if included
+level-trials_data.csv,subject_id,Anonymous ID; matches the participants file,S001 to S040
+level-trials_data.csv,trial_number,Order in which the trial was shown,1 to 24
+level-trials_data.csv,item,Word the child heard; matches stimuli/stimuli.csv,text
+level-trials_data.csv,condition,How the wrong picture relates to the word,related or unrelated
+level-trials_data.csv,correct,Whether the child chose the matching picture,1 = correct; 0 = incorrect
+level-trials_data.csv,rt_ms,Time from the word to the response,milliseconds
