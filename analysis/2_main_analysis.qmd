@@ -40,7 +40,8 @@ by_condition <- by_child |>
 condition_plot <- ggplot(by_child, aes(condition, accuracy)) +
   geom_hline(yintercept = 0.5, linetype = "dashed", color = "grey50") +
   geom_line(aes(group = subject_id), color = "grey75", linewidth = 0.3) +
-  geom_point(color = "grey60", size = 1.5, alpha = 0.6) +
+  geom_count(color = "grey60") +
+  scale_size_area(max_size = 5, guide = "none") +
   geom_pointrange(
     data = by_condition,
     aes(y = mean, ymin = lower, ymax = upper),
@@ -50,8 +51,8 @@ condition_plot <- ggplot(by_child, aes(condition, accuracy)) +
   labs(
     x = "Wrong picture", y = "Accuracy",
     caption = paste0(
-      "Grey: one child (n = ", n_distinct(by_child$subject_id), "). ",
-      "Blue: mean and 95% bootstrapped CI over children.\nDashed line: chance."
+      "Grey: children (n = ", n_distinct(by_child$subject_id), "); larger dots are more children.\n",
+      "Blue: mean and 95% bootstrapped CI over children. Dashed line: chance."
     )
   ) +
   theme_classic(base_size = 12)
